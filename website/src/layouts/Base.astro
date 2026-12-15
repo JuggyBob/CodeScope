@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import { releaseTag, releaseVersion } from "../data/release";
 
 interface Props {
   title?: string;
@@ -11,6 +12,8 @@ const { title = "CodeScope — Native Windows front end for scc analysis (C# / .
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const full = (p: string) => (p.startsWith("http") ? p : base + p.replace(/^\//, ""));
 const here = (p: string) => path === p;
+const BUILD_TAG = releaseTag;
+const BUILD_VERSION = releaseVersion;
 ---
 
 <!doctype html>
@@ -167,6 +170,47 @@ const here = (p: string) => path === p;
       });
       document.querySelectorAll(".mobile-link").forEach((l) => l.addEventListener("click", closeMenu));
       addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
+      })();
+    </script>
+    <script is:inline define:vars={{ BUILD_TAG, BUILD_VERSION }}>
+      // Runtime release updater: the build-time BUILD_TAG/BUILD_VERSION above go
+      // stale between rebuilds, so re-resolve the latest GitHub release in the
+      // browser and rewrite version text + download hrefs to match it. swap()
+      // only ever replaces the exact BUILD_TAG/BUILD_VERSION strings, so the
+      // bundled scc 4.1.0 mentions (a different, pinned engine version whose
+      // text contains neither string) can never be touched.
+      (async () => {
+        try {
+          const REPO = "JuggyBob/CodeScope";
+          const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: "application/vnd.github+json" } });
+          if (!res.ok) return;
+          const rel = await res.json();
+          const tag = rel.tag_name;
+          if (!tag) return;
+          const ver = tag.replace(/^v/, "");
+          const swap = (el) => {
+            if (!el) return;
+            const t = el.textContent;
+            if (BUILD_TAG && t.includes(BUILD_TAG)) el.textContent = t.split(BUILD_TAG).join(tag);
+            else if (BUILD_VERSION && t.includes(BUILD_VERSION)) el.textContent = t.split(BUILD_VERSION).join(ver);
+          };
+          document.querySelectorAll("a[href]").forEach((a) => {
+            const h = a.getAttribute("href") || "";
+            if (h.includes("/releases/download/") || h.includes("/releases/latest/download/")) {
+              const f = h.split("/").pop();
+              const m = (rel.assets || []).find((x) => x.name === f);
+              if (m) a.setAttribute("href", m.browser_download_url);
+              else if (h.includes("/releases/download/") && BUILD_TAG) a.setAttribute("href", h.split(BUILD_TAG).join(tag));
+            } else if (h.includes("/releases/tag/") && BUILD_TAG) a.setAttribute("href", h.split(BUILD_TAG).join(tag));
+            swap(a);
+          });
+          // Actual built classes: the download eyebrow is
+          // "font-mono text-xs tracking-[0.25em] text-app uppercase" (no literal
+          // "eyebrow" class on this site), hence [class*="tracking-"]. The scc
+          // hero chip / "4.1.0 frozen" card / ENGINE card carry none of these
+          // selector classes and are additionally safe by construction above.
+          document.querySelectorAll('button, [class*="eyebrow"], [class*="tracking-"], [class*="pill"], [class*="badge"], [class*="chip"]').forEach(swap);
+        } catch (e) {}
       })();
     </script>
   </body>
