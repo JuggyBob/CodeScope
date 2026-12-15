@@ -1,0 +1,173 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  path?: string;
+}
+
+const { title = "CodeScope — Native Windows front end for scc analysis (C# / .NET / WPF)", description = "CodeScope is a native Windows C# (.NET 8 / WPF) front end for the scc code-analysis engine (MIT, by Boyter). Pick a folder, read an in-app dashboard or export self-contained HTML. Frozen engine, last-30 run history, no network at runtime.", path = "/" } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const full = (p: string) => (p.startsWith("http") ? p : base + p.replace(/^\//, ""));
+const here = (p: string) => path === p;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0a1214" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={full("screenshots/report.webp")} />
+    <link rel="icon" type="image/png" sizes="512x512" href={full("favicon.png")} />
+    <link rel="apple-touch-icon" sizes="180x180" href={full("apple-touch-icon.png")} />
+  </head>
+  <body class="min-h-screen antialiased">
+    <div id="scroll-progress" class="fixed top-0 left-0 h-[3px] z-50 bg-gradient-to-r from-app-soft via-app to-app-deep" style="width:0%"></div>
+
+    <header class="fixed top-0 inset-x-0 z-40">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 pt-3">
+        <nav class="glass rounded-2xl px-4 sm:px-5 py-3 flex items-center gap-3" aria-label="Main">
+          <a href={base} class="flex items-center gap-3 min-w-0">
+            <img src={full("img/logo.png")} alt="CodeScope logo" class="w-9 h-9 rounded-xl shrink-0 shadow-[0_0_24px_rgba(58,215,222,0.45)]" />
+            <span class="font-display font-bold text-lg tracking-tight truncate">Code<span class="text-app">Scope</span></span>
+          </a>
+          <div class="ml-auto flex items-center gap-1 sm:gap-2 text-sm">
+            <a href={full("#features")} class="hidden md:inline-block px-3 py-2 rounded-lg text-sand hover:text-cream hover:bg-white/5 transition">Features</a>
+            <a href={full("#gallery")} class="hidden md:inline-block px-3 py-2 rounded-lg text-sand hover:text-cream hover:bg-white/5 transition">Screenshots</a>
+            <a href={full("docs/")} class:list={["hidden sm:inline-block px-3 py-2 rounded-lg transition", here("docs") ? "text-app bg-white/5" : "text-sand hover:text-cream hover:bg-white/5"]}>Docs</a>
+            <a href="https://github.com/JuggyBob/CodeScope" target="_blank" rel="noopener" class="hidden lg:inline-block px-3 py-2 rounded-lg text-sand hover:text-cream hover:bg-white/5 transition">GitHub</a>
+            <a href={full("#download")} class="btn-sheen hidden sm:inline-block px-4 py-2 rounded-xl font-semibold text-[#06202a] bg-gradient-to-br from-app-soft to-app shadow-[0_6px_24px_rgba(58,215,222,0.45)] hover:shadow-[0_8px_32px_rgba(58,215,222,0.65)] hover:-translate-y-px transition">Download</a>
+            <button id="menu-btn" type="button" class="burger md:hidden ml-1 w-10 h-10 rounded-xl glass text-app flex flex-col items-center justify-center shrink-0" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobile-menu">
+              <span></span><span></span><span></span>
+            </button>
+          </div>
+        </nav>
+        <div id="mobile-menu" class="md:hidden hidden mt-2 glass rounded-2xl px-3 py-3">
+          <nav class="flex flex-col gap-1 text-sm" aria-label="Mobile">
+            <a href={full("#features")} class="mobile-link px-3 py-2.5 rounded-lg text-sand hover:text-cream hover:bg-white/5 transition">Features</a>
+            <a href={full("#gallery")} class="mobile-link px-3 py-2.5 rounded-lg text-sand hover:text-cream hover:bg-white/5 transition">Screenshots</a>
+            <a href={full("docs/")} class="mobile-link px-3 py-2.5 rounded-lg text-sand hover:text-cream hover:bg-white/5 transition">Docs</a>
+            <a href="https://github.com/JuggyBob/CodeScope" target="_blank" rel="noopener" class="px-3 py-2.5 rounded-lg text-sand hover:text-cream hover:bg-white/5 transition">GitHub</a>
+            <a href={full("#download")} class="mobile-link btn-sheen mt-1 px-4 py-2.5 rounded-xl font-semibold text-[#06202a] bg-gradient-to-br from-app-soft to-app text-center">Download</a>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="relative border-t border-line/60 mt-24 overflow-hidden">
+      <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-app/50 to-transparent" aria-hidden="true"></div>
+      <div class="relative mx-auto max-w-6xl px-4 sm:px-6 pt-14 pb-8">
+        <div class="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+          <div class="min-w-0">
+            <a href={base} class="flex items-center gap-3 w-fit">
+              <img src={full("img/logo.png")} alt="CodeScope logo" class="w-10 h-10 rounded-xl shadow-[0_0_24px_rgba(58,215,222,0.4)]" />
+              <span class="font-display font-bold text-xl tracking-tight">Code<span class="text-app">Scope</span></span>
+            </a>
+            <p class="mt-4 text-sm text-sand leading-relaxed max-w-xs">A native Windows front end for the scc code-analysis engine. Read the report in-app or export one self-contained HTML file — entirely offline.</p>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <span class="text-[11px] font-mono px-2.5 py-1 rounded-full border border-app/35 text-app">C# · .NET 8 · WPF</span>
+              <span class="text-[11px] font-mono px-2.5 py-1 rounded-full border border-line text-muted">MIT</span>
+              <span class="text-[11px] font-mono px-2.5 py-1 rounded-full border border-line text-muted">Bundled scc engine</span>
+              <span class="text-[11px] font-mono px-2.5 py-1 rounded-full border border-line text-muted">No network</span>
+            </div>
+          </div>
+          <nav aria-label="Explore">
+            <div class="font-mono text-[11px] tracking-[0.22em] uppercase text-app/80">Explore</div>
+            <ul class="mt-4 space-y-2.5 text-sm text-sand">
+              <li><a class="hover:text-app transition" href={full("#features")}>Features</a></li>
+              <li><a class="hover:text-app transition" href={full("#gallery")}>Screenshots</a></li>
+              <li><a class="hover:text-app transition" href={full("#download")}>Download</a></li>
+              <li><a class="hover:text-app transition" href={full("docs/")}>Docs</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Resources">
+            <div class="font-mono text-[11px] tracking-[0.22em] uppercase text-app/80">Resources</div>
+            <ul class="mt-4 space-y-2.5 text-sm text-sand">
+              <li><a class="hover:text-app transition" href="https://github.com/JuggyBob/CodeScope/releases/latest" target="_blank" rel="noopener">Releases</a></li>
+              <li><a class="hover:text-app transition" href="https://github.com/JuggyBob/CodeScope/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></li>
+              <li><a class="hover:text-app transition" href="https://github.com/JuggyBob/CodeScope/blob/main/README.md" target="_blank" rel="noopener">README</a></li>
+              <li><a class="hover:text-app transition" href="https://github.com/JuggyBob/CodeScope/blob/main/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener">Third-party notices</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Project">
+            <div class="font-mono text-[11px] tracking-[0.22em] uppercase text-app/80">Project</div>
+            <ul class="mt-4 space-y-2.5 text-sm text-sand">
+              <li><a class="hover:text-app transition" href="https://github.com/JuggyBob/CodeScope" target="_blank" rel="noopener">GitHub repository</a></li>
+              <li><a class="hover:text-app transition" href="https://github.com/JuggyBob/CodeScope/issues" target="_blank" rel="noopener">Issues</a></li>
+              <li><a class="hover:text-app transition" href="https://github.com/JuggyBob/CodeScope/blob/main/SECURITY.md" target="_blank" rel="noopener">Security</a></li>
+              <li><a class="hover:text-app transition" href="https://github.com/boyter/scc" target="_blank" rel="noopener">scc upstream (boyter)</a></li>
+            </ul>
+          </nav>
+        </div>
+        <div class="mt-12 pt-6 border-t border-line/50 flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between text-xs text-muted">
+          <span>© 2026 JuggyBob</span>
+          <span class="font-mono">Runs entirely on your PC · No telemetry · No network at runtime</span>
+        </div>
+      </div>
+      <div aria-hidden="true" class="pointer-events-none select-none text-center font-display font-bold leading-none text-[19vw] -mb-[7vw] bg-gradient-to-b from-app/15 to-transparent bg-clip-text text-transparent">CodeScope</div>
+    </footer>
+
+    <button id="to-top" aria-label="Back to top" class="fixed bottom-5 right-5 z-40 w-11 h-11 rounded-full glass items-center justify-center text-app hover:text-cream transition hidden md:flex opacity-0 pointer-events-none">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    </button>
+
+    <script is:inline>
+      (() => {
+      const bar = document.getElementById("scroll-progress");
+      const toTopBtn = document.getElementById("to-top");
+      const onScroll = () => {
+        const max = document.documentElement.scrollHeight - innerHeight;
+        const pct = max > 0 ? (scrollY / max) * 100 : 0;
+        if (bar) bar.style.width = pct + "%";
+        if (toTopBtn) {
+          const show = scrollY > 700;
+          toTopBtn.style.opacity = show ? "1" : "0";
+          toTopBtn.style.pointerEvents = show ? "auto" : "none";
+        }
+      };
+      addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+      toTopBtn?.addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
+
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) e.target.classList.add("in"); }), { threshold: 0.12 });
+      document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+      document.querySelectorAll(".spot-card").forEach((card) => {
+        card.addEventListener("pointermove", (e) => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty("--mx", ((e.clientX - r.left) / r.width) * 100 + "%");
+          card.style.setProperty("--my", ((e.clientY - r.top) / r.height) * 100 + "%");
+        });
+      });
+
+      const menuBtn = document.getElementById("menu-btn");
+      const mobileMenu = document.getElementById("mobile-menu");
+      const closeMenu = () => {
+        if (!mobileMenu || !menuBtn) return;
+        mobileMenu.classList.add("hidden");
+        menuBtn.classList.remove("open");
+        menuBtn.setAttribute("aria-expanded", "false");
+      };
+      menuBtn?.addEventListener("click", () => {
+        if (!mobileMenu || !menuBtn) return;
+        const open = mobileMenu.classList.toggle("hidden") === false;
+        menuBtn.classList.toggle("open", open);
+        menuBtn.setAttribute("aria-expanded", String(open));
+      });
+      document.querySelectorAll(".mobile-link").forEach((l) => l.addEventListener("click", closeMenu));
+      addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
+      })();
+    </script>
+  </body>
+</html>

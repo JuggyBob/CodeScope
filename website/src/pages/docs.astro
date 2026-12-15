@@ -1,0 +1,155 @@
+---
+import Base from "../layouts/Base.astro";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const gh = "https://github.com/JuggyBob/CodeScope/blob/main/";
+
+const sections: Array<[string, string, string]> = [
+  ["Overview & summary metrics", "core — always present", "No"],
+  ["Language breakdown", "core — always present", "No"],
+  ["Unique lines of code (ULOC / DRYness)", "uloc", "No"],
+  ["Line-length histogram", "linelength", "No"],
+  ["Code hotspots", "hotspots", "Yes"],
+  ["Change coupling", "coupling", "Yes"],
+  ["Author statistics & bus factor", "authors", "Yes"],
+  ["Language & author timelines", "timeline", "Yes"],
+  ["COCOMO estimate", "cocomo", "No"],
+  ["LOCOMO estimate", "locomo", "No"],
+  ["Per-file statistics", "files", "No"],
+  ["Share card (og:image)", "card", "No"],
+];
+---
+
+<Base title="Docs — CodeScope" description="Install CodeScope, meet the .NET 8 runtime requirement, run your first analysis, choose report sections, and build from source. C# / WPF front end for the bundled scc engine." path="docs">
+  <section class="mx-auto max-w-6xl px-4 sm:px-6 pt-32 sm:pt-40 pb-4">
+    <div class="font-mono text-xs tracking-[0.25em] text-app uppercase">Documentation</div>
+    <h1 class="mt-3 font-display text-4xl sm:text-5xl font-bold tracking-tight">The essentials</h1>
+    <p class="mt-4 text-sand text-lg max-w-2xl">Everything you need to go from download to a finished codebase report — in five minutes. Full references live on GitHub. CodeScope is a C# (.NET 8 / WPF) application driving the bundled scc engine.</p>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 sm:px-6 pt-10 grid lg:grid-cols-[1fr_380px] gap-8 items-start">
+    <div class="space-y-12 min-w-0">
+      <article class="reveal">
+        <h2 class="font-display text-2xl font-semibold">Requirements — read this first</h2>
+        <p class="mt-3 text-sand leading-relaxed">Windows 10 (1809 or later) or Windows 11, x64. The framework-dependent builds need the <span class="text-cream font-medium">.NET 8 Desktop Runtime (x64)</span>. No Go toolchain, no separate scc installation, and no network access are required — the engine ships pre-built inside the app.</p>
+        <p class="mt-3 text-sand leading-relaxed"><span class="text-cream font-medium">Will a normal Windows computer already have the runtime? No.</span> A stock machine ships the .NET Framework 4.8, which is a different thing and cannot run this application. Check with <span class="font-mono text-app-soft">dotnet --list-runtimes</span> — you are done if a <span class="font-mono text-app-soft">Microsoft.WindowsDesktop.App 8.</span> line is listed. The setup installer looks for the runtime first and can add it for you; the self-contained ZIP needs nothing at all.</p>
+      </article>
+
+      <article class="reveal">
+        <h2 class="font-display text-2xl font-semibold">Quickstart</h2>
+        <ol class="mt-4 space-y-3 text-sand leading-relaxed list-none">
+          <li class="flex gap-3"><span class="font-mono text-app shrink-0">01</span><span>Install the <a class="text-app hover:underline" href="https://dotnet.microsoft.com/download/dotnet/8.0" target="_blank" rel="noopener">.NET 8 Desktop Runtime (x64)</a> — or use the self-contained build, or let <span class="text-cream">CodeScope-Setup.exe</span> handle it.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-app shrink-0">02</span><span>Unzip the release (you get <span class="font-mono text-app-soft">CodeScope.exe</span> and a <span class="font-mono text-app-soft">backend\</span> folder) and double-click <span class="text-cream">CodeScope.exe</span>.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-app shrink-0">03</span><span>A four-step introduction appears on first launch. It explains the app, asks for the folder to analyse, and can be skipped at any point — it never comes back.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-app shrink-0">04</span><span><span class="text-cream">Browse</span> to a folder, press <span class="text-cream">Analyze Codebase</span>, and read the report — in-app, or exported as one HTML file.</span></li>
+        </ol>
+        <p class="mt-4 text-sand leading-relaxed">The app never writes to the folder you analyse. The in-app report writes nothing at all; the HTML export writes exactly one <span class="font-mono text-app-soft">.html</span> file, to a folder you choose — or beside the analysed code if you leave the folder empty.</p>
+      </article>
+
+      <article class="reveal">
+        <h2 class="font-display text-2xl font-semibold">The two output modes</h2>
+        <div class="mt-4 overflow-x-auto rounded-2xl border border-line/70">
+          <table class="w-full text-sm min-w-[520px]">
+            <thead>
+              <tr class="bg-panel-2 text-left">
+                <th class="px-4 py-3 font-semibold text-cream"></th>
+                <th class="px-4 py-3 font-semibold text-cream">In-app report</th>
+                <th class="px-4 py-3 font-semibold text-cream">HTML export</th>
+              </tr>
+            </thead>
+            <tbody class="text-sand">
+              <tr class="border-t border-line/50"><td class="px-4 py-3 font-medium text-cream">Produced by</td><td class="px-4 py-3 font-mono text-app-soft">codescope-export.exe → JSON → WPF</td><td class="px-4 py-3 font-mono text-app-soft">scc.exe --report=&lt;path&gt;</td></tr>
+              <tr class="border-t border-line/50"><td class="px-4 py-3 font-medium text-cream">Files written</td><td class="px-4 py-3">none, ever</td><td class="px-4 py-3">one .html, where you choose</td></tr>
+              <tr class="border-t border-line/50"><td class="px-4 py-3 font-medium text-cream">Section selection</td><td class="px-4 py-3 font-mono text-app-soft">--report-skip</td><td class="px-4 py-3 font-mono text-app-soft">--report-skip</td></tr>
+              <tr class="border-t border-line/50"><td class="px-4 py-3 font-medium text-cream">Share card (og:image)</td><td class="px-4 py-3">n/a — it is an HTML concept</td><td class="px-4 py-3">included unless switched off</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-3 text-sand leading-relaxed">Both modes run from the same configuration object, so the numbers and the section selection can never drift apart.</p>
+      </article>
+
+      <article class="reveal">
+        <h2 class="font-display text-2xl font-semibold">Report sections</h2>
+        <p class="mt-3 text-sand leading-relaxed">Every optional section the pinned backend supports has its own switch. Turning one off omits it from <span class="text-cream">both</span> output modes — the section really is absent, never merely hidden. The two core sections have no engine switch to omit them, so the app presents them as always included rather than offering a switch that could not be honoured.</p>
+        <div class="mt-4 overflow-x-auto rounded-2xl border border-line/70">
+          <table class="w-full text-sm min-w-[520px]">
+            <thead>
+              <tr class="bg-panel-2 text-left">
+                <th class="px-4 py-3 font-semibold text-cream">Section</th>
+                <th class="px-4 py-3 font-semibold text-cream">--report-skip</th>
+                <th class="px-4 py-3 font-semibold text-cream">Needs Git</th>
+              </tr>
+            </thead>
+            <tbody class="text-sand">
+              {sections.map(([name, skip, git]) => (
+                <tr class="border-t border-line/50">
+                  <td class="px-4 py-3">{name}</td>
+                  <td class="px-4 py-3 font-mono text-app-soft">{skip}</td>
+                  <td class="px-4 py-3">{git === "Yes" ? <span class="text-app">Yes</span> : git}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-3 text-sand leading-relaxed">Outside a Git repository the four history sections say so on their toggle and the report explains which sections could not be produced. Fine-tuning covers ignores, extension filters, large-file limits, minified/generated detection, language remapping, ULOC, cognitive complexity, COCOMO / LOCOMO parameters, Git window depth and worker tuning.</p>
+      </article>
+
+      <article class="reveal">
+        <h2 class="font-display text-2xl font-semibold">History, presets and themes</h2>
+        <ul class="mt-3 space-y-2 text-sand leading-relaxed">
+          <li>· Every finished run is stored in the application-data folder (<span class="font-mono text-app-soft">%LOCALAPPDATA%\CodeScope\history</span>) with the analysed folder, totals, timing and the engine's own report data. Click a sidebar entry to reopen that report exactly as produced — without running the engine again. The last thirty runs are kept.</li>
+          <li>· Every table sorts by its column headings, and the sorted heading carries an arrow pointing the way the rows run. Double-click a row in the per-file, longest-lines, hotspots or coupling tables to open that file in File Explorer.</li>
+          <li>· Four built-in presets plus your own; Dark / Light / Follow System themes, remembered between launches. A collapsible, animated sidebar holds the brand, history list, settings and presets.</li>
+        </ul>
+      </article>
+
+      <article class="reveal">
+        <h2 class="font-display text-2xl font-semibold">Building from source</h2>
+        <p class="mt-3 text-sand leading-relaxed">You need the .NET 8 SDK (8.0.4xx or later), Windows PowerShell 5.1 or later, and — only to rebuild the bundled engine — the Go toolchain matching the vendored snapshot. The app carries no NuGet packages, so build and publish work with no package feed at all.</p>
+        <pre class="mt-4 overflow-x-auto rounded-2xl border border-line/70 bg-coal-2 p-4 text-sm font-mono text-app-soft">powershell -ExecutionPolicy Bypass -File build\build-backend.ps1
+powershell -ExecutionPolicy Bypass -File build\build.ps1
+powershell -ExecutionPolicy Bypass -File build\publish.ps1</pre>
+        <p class="mt-3 text-sand leading-relaxed">Add <span class="font-mono text-app-soft">-SelfContained</span> to publish with the runtime included. The installer is built with Inno Setup 6 (<span class="font-mono text-app-soft">build\build-installer.ps1</span>) and downloads Microsoft's .NET 8 runtime installer, verifying it against a pinned SHA-256 before packing it in. Details: <a class="text-app hover:underline" href={gh + "README.md"} target="_blank" rel="noopener">README</a> · <a class="text-app hover:underline" href={gh + "BACKEND-UPDATE.md"} target="_blank" rel="noopener">BACKEND-UPDATE.md</a></p>
+      </article>
+
+      <article class="reveal">
+        <h2 class="font-display text-2xl font-semibold">The frozen backend</h2>
+        <p class="mt-3 text-sand leading-relaxed">The engine is a byte-for-byte snapshot of <a class="text-app hover:underline" href="https://github.com/boyter/scc" target="_blank" rel="noopener">boyter/scc</a> 4.1.0 (commit <span class="font-mono text-app-soft">36b47298…</span>), vendored under <span class="font-mono text-app-soft">vendor/scc-source/</span> so both shipped executables can be rebuilt and audited — no upstream file is modified. <span class="font-mono text-app-soft">scc.exe</span> is the upstream tool unmodified; <span class="font-mono text-app-soft">codescope-export.exe</span> is a small adapter written for this project that prints scc's report data as JSON. Changing the pinned engine is a separate, explicit step.</p>
+        <p class="mt-3 text-sand leading-relaxed">CodeScope is not affiliated with or endorsed by the scc project. scc is MIT-licensed by Ben Boyter; CodeScope itself is MIT-licensed. See <a class="text-app hover:underline" href={gh + "THIRD-PARTY-NOTICES.md"} target="_blank" rel="noopener">THIRD-PARTY-NOTICES.md</a>.</p>
+      </article>
+
+      <article class="reveal">
+        <h2 class="font-display text-2xl font-semibold">Troubleshooting</h2>
+        <ul class="mt-3 space-y-3 text-sand leading-relaxed">
+          <li><span class="text-cream font-medium">“Windows protected your PC”.</span> The installer is not code-signing-certificated (those cost money per year), so SmartScreen warns on unsigned downloads. Nothing is wrong with the file: click <span class="text-cream">More info → Run anyway</span>, or verify the SHA-256 in <span class="font-mono text-app-soft">SHA256SUMS.txt</span> on the release page first.</li>
+          <li><span class="text-cream font-medium">The app will not start / runtime error.</span> Framework-dependent builds need the .NET 8 Desktop Runtime (x64) — .NET Framework 4.8 does not count. Confirm with <span class="font-mono text-app-soft">dotnet --list-runtimes</span>, reinstall the setup (it offers the runtime), or switch to the self-contained ZIP.</li>
+          <li><span class="text-cream font-medium">Hotspots / coupling / authors are empty.</span> Those four sections need Git history. If the folder is not inside a Git repository, the toggles and the report say which sections could not be produced — nothing is invented.</li>
+          <li><span class="text-cream font-medium">Still stuck?</span> File an issue on <a class="text-app hover:underline" href="https://github.com/JuggyBob/CodeScope/issues" target="_blank" rel="noopener">GitHub</a>.</li>
+        </ul>
+      </article>
+    </div>
+
+    <aside class="reveal lg:sticky lg:top-28 min-w-0">
+      <div class="text-xs font-mono tracking-[0.25em] text-muted uppercase mb-3">Before you run it</div>
+      <div class="rounded-3xl border border-line bg-panel p-6 shadow-[0_24px_70px_rgba(0,0,0,0.45)]">
+        <div class="flex justify-center text-app">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+        </div>
+        <div class="mt-3 text-center font-display font-semibold text-lg">.NET 8 Desktop Runtime required</div>
+        <p class="mt-2 text-center text-sm text-sand leading-relaxed">.NET Framework 4.8 (preinstalled) cannot run this app. One check tells you which side you are on:</p>
+        <div class="mt-4 rounded-xl bg-coal-2 border border-line px-4 py-3 text-center font-mono text-sm text-app-soft">dotnet --list-runtimes</div>
+        <p class="mt-3 text-center text-xs text-muted">Look for a <span class="font-mono text-app-soft">Microsoft.WindowsDesktop.App 8.</span> line — or skip the question entirely with the self-contained build.</p>
+        <div class="mt-5 grid grid-cols-2 gap-2 text-sm font-medium">
+          <a href={base + "#download"} class="text-center px-3 py-2.5 rounded-xl bg-gradient-to-br from-app-soft to-app text-[#06202a]">Get CodeScope</a>
+          <a href="https://dotnet.microsoft.com/download/dotnet/8.0" target="_blank" rel="noopener" class="text-center px-3 py-2.5 rounded-xl bg-coal-2 border border-line text-cream">.NET 8 download</a>
+          <a href="https://github.com/JuggyBob/CodeScope/releases" target="_blank" rel="noopener" class="text-center px-3 py-2.5 rounded-xl bg-coal-2 border border-line text-muted">All releases</a>
+          <a href="https://github.com/JuggyBob/CodeScope/issues" target="_blank" rel="noopener" class="text-center px-3 py-2.5 rounded-xl bg-coal-2 border border-line text-cream">Report an issue</a>
+        </div>
+        <p class="mt-4 text-center text-xs text-muted">Stylized summary — the authoritative checklist is in the README requirements.</p>
+      </div>
+      <div class="glass rounded-3xl p-5 mt-5 text-sm text-sand leading-relaxed">
+        <span class="text-cream font-semibold">Rule of thumb:</span> if a history section looks empty, check whether the folder lives in a Git repository. The toggles always say which sections the folder can actually produce.
+      </div>
+    </aside>
+  </section>
+</Base>
