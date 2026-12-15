@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import TiltFrame from "../components/TiltFrame.tsx";
 import GalleryRail from "../components/GalleryRail.tsx";
+import { releaseTag, setupUrl, portableUrl, selfContainedUrl } from "../data/release";
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const shot = (p: string) => base + "screenshots/" + p;
@@ -185,24 +186,24 @@ const marquee = ["Lines of code", "ULOC / DRYness", "COCOMO", "LOCOMO", "Code ho
   <!-- Download -->
   <section id="download" class="mx-auto max-w-6xl px-4 sm:px-6 pt-24 scroll-mt-28">
     <div class="reveal max-w-2xl">
-      <div class="font-mono text-xs tracking-[0.25em] text-app uppercase">Download v1.0.0</div>
+      <div class="font-mono text-xs tracking-[0.25em] text-app uppercase">{releaseTag ? `Download ${releaseTag}` : "Download"}</div>
       <h2 class="mt-3 font-display text-4xl sm:text-5xl font-bold tracking-tight">Pick your build</h2>
       <p class="mt-4 text-sand text-lg">From the <a class="text-app hover:underline" href="https://github.com/JuggyBob/CodeScope/releases" target="_blank" rel="noopener">releases page</a>. Unsigned release — verify with <span class="font-mono text-app-soft">SHA256SUMS.txt</span>; SmartScreen may warn. Windows 10 (1809+) or Windows 11, x64.</p>
     </div>
     <div class="mt-10 grid md:grid-cols-3 gap-5">
-      <a href="https://github.com/JuggyBob/CodeScope/releases/download/v1.0.0/CodeScope-Setup.exe" class="spot-card reveal glass rounded-3xl p-6 block hover:border-app/45 transition group min-w-0">
+      <a href={setupUrl} class="spot-card reveal glass rounded-3xl p-6 block hover:border-app/45 transition group min-w-0">
         <div class="font-mono text-xs text-app">RECOMMENDED</div>
         <h3 class="mt-2 font-display text-2xl font-semibold">Setup EXE</h3>
         <p class="mt-2 text-sand text-sm leading-relaxed">The installer (~65 MB): per-user install, Start menu shortcut, proper uninstaller — and it checks for the .NET 8 desktop runtime first, offering to add it if missing. No administrator rights needed for the app itself.</p>
         <span class="mt-5 inline-flex items-center gap-2 font-semibold text-app group-hover:gap-3 transition-all">Download <span aria-hidden="true">→</span></span>
       </a>
-      <a href="https://github.com/JuggyBob/CodeScope/releases/download/v1.0.0/CodeScope-portable.zip" class="spot-card reveal glass rounded-3xl p-6 block hover:border-app/45 transition group min-w-0">
+      <a href={portableUrl} class="spot-card reveal glass rounded-3xl p-6 block hover:border-app/45 transition group min-w-0">
         <div class="font-mono text-xs text-muted">NO INSTALLER</div>
         <h3 class="mt-2 font-display text-2xl font-semibold">Portable ZIP</h3>
         <p class="mt-2 text-sand text-sm leading-relaxed">The application alone (~11 MB), engine included. Unzip anywhere and run <span class="font-mono text-app-soft">CodeScope.exe</span>. Still needs the .NET 8 Desktop Runtime (x64).</p>
         <span class="mt-5 inline-flex items-center gap-2 font-semibold text-app group-hover:gap-3 transition-all">Download <span aria-hidden="true">→</span></span>
       </a>
-      <a href="https://github.com/JuggyBob/CodeScope/releases/download/v1.0.0/CodeScope-windows-x64-self-contained.zip" class="spot-card reveal glass rounded-3xl p-6 block hover:border-app/45 transition group min-w-0">
+      <a href={selfContainedUrl} class="spot-card reveal glass rounded-3xl p-6 block hover:border-app/45 transition group min-w-0">
         <div class="font-mono text-xs text-muted">NOTHING TO INSTALL</div>
         <h3 class="mt-2 font-display text-2xl font-semibold">Self-contained ZIP</h3>
         <p class="mt-2 text-sand text-sm leading-relaxed">The whole .NET runtime inside (~68 MB), so it runs on a clean Windows machine with nothing installed. The no-prerequisites option.</p>
